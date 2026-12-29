@@ -1,6 +1,6 @@
 # Swift Cloud Mac
 
-Write Swift on Windows. A real Mac in GitHub's cloud tests it, builds it for iPhone and Mac, opens it, and sends screenshots back to your computer.
+Write Swift on Windows. A real Mac in GitHub's cloud tests it, builds it for iPhone and Mac, opens it, uses it, and sends pictures back to your computer.
 
 | iPhone | Mac |
 |---|---|
@@ -19,9 +19,36 @@ These are real pictures from the cloud Mac's newest run. See [every project's re
 2. Change something. Try swapping `.indigo` for `.pink`.
 3. Press **Control + Shift + B**.
 
-Your code is saved to GitHub, the Mac runs, and a page opens with your screenshots, or with the exact lines to fix. This shows the Mac version and takes about 2 minutes. Double-clicking `run.cmd` does the same.
+Your code is saved to GitHub, the Mac runs, and a page opens with your screenshots, or with the exact lines to fix. This shows the Mac version and takes about 3 minutes. Double-clicking `run.cmd` does the same.
 
-**To see it on an iPhone too**, which takes about 7 minutes, double-click `run-iphone.cmd`. In Visual Studio Code, use Terminal, Run Task, **Run on the cloud Mac and iPhone**.
+**To see it on an iPhone too**, which takes about 8 minutes, double-click `run-iphone.cmd`. In Visual Studio Code, use Terminal, Run Task, **Run on the cloud Mac and iPhone**.
+
+## Have the Mac use your app
+
+Each project has a `tour.txt`. The Mac follows it line by line, like a person would, and photographs your app as it goes:
+
+```
+tap Start
+wait 3
+see Pause
+photo Counting down
+```
+
+| Line | What it does |
+|---|---|
+| `tap Start` | Presses the button named Start |
+| `type Question: What is a struct?` | Types into the box named Question |
+| `see Pause` | Checks that Pause is on the screen |
+| `gone Pause` | Checks that it is not |
+| `wait 3` | Waits 3 seconds |
+| `photo Counting down` | Takes a picture with that caption |
+
+If a step does not work, the run fails, names the line, and shows a picture of where it stopped. The iPhone run also records a film.
+
+## Projects included
+
+- **FocusTimer**: a study timer with breaks. Good for a first change.
+- **FlashCards**: add cards and study them. Hard cards come back more often, and everything is saved. Shows lists, text boxes and saving.
 
 ## Start a new project
 
@@ -33,10 +60,11 @@ Double-click `new.cmd` and type a name. You get a small working app to change.
 | `App` | The screens, made with SwiftUI |
 | `Tests` | Checks that the rules work |
 | `Play` | A scratch pad for trying Swift |
+| `tour.txt` | What the Mac should do in your app |
 
 ## Tap around in your app
 
-Screenshots cannot be tapped. To use the app in your browser, run it on the iPhone once, then upload `results/YourProject/YourProject-iphone-simulator.zip` to [Appetize](https://appetize.io). It has a small free plan.
+To use the app yourself in your browser, run it on the iPhone once, then upload `results/YourProject/YourProject-iphone-simulator.zip` to [Appetize](https://appetize.io). It has a small free plan.
 
 ## Optional: run Swift on Windows too
 
@@ -58,5 +86,5 @@ Then, in a new terminal: `cd projects/FocusTimer`, and `swift test` or `swift ru
 ## Project ideas, easiest first
 
 1. **Tip splitter**: text fields, sliders and simple maths.
-2. **Flash cards**: lists, adding and deleting, and saving to the device.
+2. **Habit tracker**: a list with check marks that saves. Borrow from FlashCards.
 3. **Weather**: loading live information from the internet.
