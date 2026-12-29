@@ -20,7 +20,7 @@ if ($LASTEXITCODE -ne 0) { Stop-With 'The upload to GitHub failed. The message a
 
 $branch = git rev-parse --abbrev-ref HEAD
 $ticket = [guid]::NewGuid().ToString('N').Substring(0, 8)
-if ($Phone) { Say 'Starting the cloud Mac and iPhone (about 8 minutes)...' } else { Say 'Starting the cloud Mac (about 3 minutes)...' }
+if ($Phone) { Say 'Starting the cloud Mac and iPhone (about 10 minutes)...' } else { Say 'Starting the cloud Mac (about 3 minutes)...' }
 $started = $false
 foreach ($try in 1..5) {
   gh workflow run mac.yml --ref $branch -f "project=$Project" -f "iphone=$($Phone.IsPresent.ToString().ToLower())" -f "ticket=$ticket"
