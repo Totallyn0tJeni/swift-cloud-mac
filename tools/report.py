@@ -2,8 +2,8 @@
 import html, pathlib, re, sys
 
 out, project = pathlib.Path(sys.argv[1]), sys.argv[2]
-steps_file = out / "steps.tsv"
-steps = [l.split("\t") for l in steps_file.read_text().splitlines()] if steps_file.exists() else []
+steps = [l.split("\t") for f in ("mac", "iphone") if (out / f"steps-{f}.tsv").exists()
+         for l in (out / f"steps-{f}.tsv").read_text().splitlines()]
 
 errors = []
 for log in sorted((out / "logs").glob("*.txt")):

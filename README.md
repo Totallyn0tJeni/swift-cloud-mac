@@ -2,10 +2,16 @@
 
 Write Swift on Windows. A real Mac in GitHub's cloud tests it, builds it for iPhone and Mac, opens it, and sends screenshots back to your computer.
 
+| iPhone | Mac |
+|---|---|
+| <img src="https://raw.githubusercontent.com/Totallyn0tJeni/swift-cloud-mac/results/FocusTimer/iphone-light.png" alt="Focus timer on iPhone" height="360"> | <img src="https://raw.githubusercontent.com/Totallyn0tJeni/swift-cloud-mac/results/FocusTimer/mac.png" alt="Focus timer on a Mac" height="360"> |
+
+These are real pictures from the cloud Mac's newest run. See [every project's results](https://github.com/Totallyn0tJeni/swift-cloud-mac/tree/results).
+
 ## Set up (once)
 
 1. Unzip this folder somewhere permanent, such as Documents.
-2. Double-click `setup.cmd`. It installs Git, the GitHub command line and Visual Studio Code if you are missing any, signs you in to GitHub, and asks before creating a public repository.
+2. Double-click `setup.cmd`. It installs Git, the GitHub command line and Visual Studio Code if you are missing any, signs you in to GitHub, and connects this folder to your repository.
 
 ## Every day
 
@@ -13,7 +19,7 @@ Write Swift on Windows. A real Mac in GitHub's cloud tests it, builds it for iPh
 2. Change something. Try swapping `.indigo` for `.pink`.
 3. Press **Control + Shift + B**.
 
-Your code is saved to GitHub, the Mac runs, and a page opens with your screenshots, or with the exact lines to fix. Double-clicking `run.cmd` does the same.
+Your code is saved to GitHub, the Mac runs, and a page opens with your screenshots, or with the exact lines to fix. A run takes several minutes, mostly because the iPhone has to start up. Double-clicking `run.cmd` does the same.
 
 ## Start a new project
 

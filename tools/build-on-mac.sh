@@ -1,7 +1,8 @@
 #!/bin/bash
-# Runs on the cloud Mac. Tests, builds, launches and photographs one project.
+# Runs on a cloud Mac: build-on-mac.sh PROJECT mac|iphone
+# Tests, builds, launches and photographs one project.
 set -uo pipefail
-P="${1:-}"
+P="${1:-}"; PART="${2:-}"
 [[ "$P" =~ ^[A-Za-z][A-Za-z0-9]*$ ]] || { echo "Project names use letters and numbers only."; exit 1; }
 ROOT="$PWD"; OUT="$ROOT/out"; mkdir -p "$OUT/logs"
 [ -d "projects/$P" ] || { echo "There is no folder projects/$P"; exit 1; }
@@ -10,17 +11,20 @@ ID="com.example.$P"
 DD="$ROOT/out-build"
 STATUS=0
 SECONDS=0
-note() { printf '%s\t%s\t%s\n' "$1" "$2" "$SECONDS" >> "$OUT/steps.tsv"; echo "== $2: $1 (at $SECONDS seconds)"; [ "$1" = ok ] || [ "$1" = skipped ] || STATUS=1; }
-finish() { python3 "$ROOT/tools/report.py" "$OUT" "$P"; exit "$STATUS"; }
+note() { printf '%s\t%s\t%s\n' "$1" "$2" "$SECONDS" >> "$OUT/steps-$PART.tsv"; echo "== $2: $1 (at $SECONDS seconds)"; [ "$1" = ok ] || [ "$1" = skipped ] || STATUS=1; }
+finish() { exit "$STATUS"; }
 
-# Start the iPhone now, in the background: it takes a while to wake up
-PHONE=$(xcrun simctl list devices available -j | python3 "$ROOT/tools/pick_phone.py")
-[ -z "$PHONE" ] || xcrun simctl boot "$PHONE" &
+if [ "$PART" = iphone ]; then
+  # Start the iPhone now, in the background: it takes a while to wake up
+  PHONE=$(xcrun simctl list devices available -j | python3 "$ROOT/tools/pick_phone.py")
+  [ -n "$PHONE" ] || { note failed "Finding an iPhone simulator"; finish; }
+  xcrun simctl boot "$PHONE" &
+else
+  # Tests
+  if swift test 2>&1 | tee "$OUT/logs/tests.txt"; then note ok "Tests"; else note failed "Tests"; fi
+fi
 
-# 1. Tests
-if swift test 2>&1 | tee "$OUT/logs/tests.txt"; then note ok "Tests"; else note failed "Tests"; fi
-
-# 2. Xcode project, made fresh each time so you never have to edit one
+# Xcode project, made fresh each time so you never have to edit one
 cat > project.yml <<YML
 name: $P
 options:
@@ -62,7 +66,7 @@ build() { # scheme, destination, log
   return "${PIPESTATUS[0]}"
 }
 
-# 3. iPhone
+if [ "$PART" = iphone ]; then
 if build "${P}Phone" "platform=iOS Simulator,id=$PHONE" iphone-build; then
   note ok "iPhone build"
   APP="$DD/Build/Products/Debug-iphonesimulator/$P.app"
@@ -78,8 +82,9 @@ if build "${P}Phone" "platform=iOS Simulator,id=$PHONE" iphone-build; then
     else note failed "iPhone launch (the app closed by itself)"; fi
   else note failed "iPhone launch"; fi
 else note failed "iPhone build"; fi
+finish
+fi
 
-# 4. Mac
 if build "${P}Mac" "platform=macOS" mac-build; then
   note ok "Mac build"
   APP="$DD/Build/Products/Debug/$P.app"

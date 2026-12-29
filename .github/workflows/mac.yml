@@ -13,35 +13,63 @@ on:
         default: manual
 
 permissions:
-  contents: write # only for the results branch
+  contents: read
 
 concurrency:
   group: cloud-mac-${{ inputs.project }}
   cancel-in-progress: true
 
 jobs:
-  mac:
+  build:
+    name: ${{ matrix.part }}
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [mac, iphone]
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - name: Install the Xcode project generator
         run: command -v xcodegen || brew install xcodegen
-      - name: Test, build, launch and photograph the app
+      - name: Build, launch and photograph the app
         env:
           PROJECT: ${{ inputs.project }}
-        run: bash tools/build-on-mac.sh "$PROJECT"
+        run: bash tools/build-on-mac.sh "$PROJECT" ${{ matrix.part }}
       - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: part-${{ matrix.part }}
+          path: out
+          retention-days: 1
+
+  results:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # only for the results branch
+    env:
+      PROJECT: ${{ inputs.project }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          merge-multiple: true
+          path: out
+      - name: Make the results page
+        run: python3 tools/report.py out "$PROJECT"
+      - uses: actions/upload-artifact@v4
         with:
           name: result
           path: out
           retention-days: 7
       - name: Post the screenshots on the results branch
-        if: always()
         env:
-          PROJECT: ${{ inputs.project }}
           TOKEN: ${{ github.token }}
         run: bash tools/post-results.sh "$PROJECT"
