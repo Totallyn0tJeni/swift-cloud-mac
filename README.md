@@ -21,7 +21,7 @@ These are real pictures from the cloud Mac's newest run. See [every project's re
 
 Your code is saved to GitHub, the Mac runs, and a page opens with your screenshots, or with the exact lines to fix. This shows the Mac version and takes about 3 minutes. Double-clicking `run.cmd` does the same.
 
-**To see it on an iPhone too**, which takes about 8 minutes, double-click `run-iphone.cmd`. In Visual Studio Code, use Terminal, Run Task, **Run on the cloud Mac and iPhone**.
+**To see it on an iPhone too**, which takes about 10 minutes, double-click `run-iphone.cmd`. In Visual Studio Code, use Terminal, Run Task, **Run on the cloud Mac and iPhone**.
 
 ## Have the Mac use your app
 
