@@ -1,0 +1,15 @@
+# The Mac follows these lines, one per step:
+#   tap NAME          press a button
+#   type BOX: WORDS   type into a text box
+#   see WORDS         check that these words are on the screen
+#   gone WORDS        check that they are not
+#   wait SECONDS
+#   photo CAPTION     take a picture
+photo Opening screen
+tap Add one
+tap Add one
+tap Add one
+see 3
+photo After three taps
+tap Reset
+see 0
