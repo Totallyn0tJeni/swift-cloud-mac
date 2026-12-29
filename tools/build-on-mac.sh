@@ -9,8 +9,13 @@ cd "projects/$P"
 ID="com.example.$P"
 DD="$ROOT/out-build"
 STATUS=0
-note() { printf '%s\t%s\n' "$1" "$2" >> "$OUT/steps.tsv"; echo "== $2: $1"; [ "$1" = ok ] || [ "$1" = skipped ] || STATUS=1; }
+SECONDS=0
+note() { printf '%s\t%s\t%s\n' "$1" "$2" "$SECONDS" >> "$OUT/steps.tsv"; echo "== $2: $1 (at $SECONDS seconds)"; [ "$1" = ok ] || [ "$1" = skipped ] || STATUS=1; }
 finish() { python3 "$ROOT/tools/report.py" "$OUT" "$P"; exit "$STATUS"; }
+
+# Start the iPhone now, in the background: it takes a while to wake up
+PHONE=$(xcrun simctl list devices available -j | python3 "$ROOT/tools/pick_phone.py")
+[ -z "$PHONE" ] || xcrun simctl boot "$PHONE" &
 
 # 1. Tests
 if swift test 2>&1 | tee "$OUT/logs/tests.txt"; then note ok "Tests"; else note failed "Tests"; fi
@@ -52,17 +57,17 @@ if ! xcodegen generate; then note failed "Xcode project"; finish; fi
 
 build() { # scheme, destination, log
   xcodebuild -project "$P.xcodeproj" -scheme "$1" -configuration Debug \
-    -destination "$2" -derivedDataPath "$DD/$1" build 2>&1 | tee "$OUT/logs/$3.txt" | sed -nE '/error:|warning: |BUILD/p'
+    -destination "$2" -derivedDataPath "$DD" \
+    COMPILER_INDEX_STORE_ENABLE=NO ONLY_ACTIVE_ARCH=YES build 2>&1 | tee "$OUT/logs/$3.txt" | sed -nE '/error:|warning: |BUILD/p'
   return "${PIPESTATUS[0]}"
 }
 
 # 3. iPhone
-if build "${P}Phone" "generic/platform=iOS Simulator" iphone-build; then
+if build "${P}Phone" "platform=iOS Simulator,id=$PHONE" iphone-build; then
   note ok "iPhone build"
-  APP="$DD/${P}Phone/Build/Products/Debug-iphonesimulator/$P.app"
+  APP="$DD/Build/Products/Debug-iphonesimulator/$P.app"
   ditto -c -k --keepParent "$APP" "$OUT/$P-iphone-simulator.zip"
-  PHONE=$(xcrun simctl list devices available -j | python3 "$ROOT/tools/pick_phone.py")
-  if [ -n "$PHONE" ] && { xcrun simctl boot "$PHONE" || true; xcrun simctl bootstatus "$PHONE" -b; } \
+  if xcrun simctl bootstatus "$PHONE" -b && note ok "iPhone awake" \
      && xcrun simctl install "$PHONE" "$APP" && xcrun simctl launch "$PHONE" "$ID"; then
     xcrun simctl status_bar "$PHONE" override --time 9:41 --batteryState charged --batteryLevel 100 || true
     sleep 10
@@ -77,7 +82,7 @@ else note failed "iPhone build"; fi
 # 4. Mac
 if build "${P}Mac" "platform=macOS" mac-build; then
   note ok "Mac build"
-  APP="$DD/${P}Mac/Build/Products/Debug/$P.app"
+  APP="$DD/Build/Products/Debug/$P.app"
   ditto -c -k --keepParent "$APP" "$OUT/$P-mac.zip"
   if open "$APP" && sleep 8 && screencapture -x "$OUT/mac.png"; then note ok "Mac screenshot"
   else note skipped "Mac screenshot"; fi

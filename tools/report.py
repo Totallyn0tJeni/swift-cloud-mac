@@ -19,7 +19,7 @@ shots = [("iphone-light.png", "iPhone, light"), ("iphone-dark.png", "iPhone, dar
 figures = "".join(
     f'<figure class="{f.split("-")[0].split(".")[0]}"><a href="{f}"><img src="{f}" alt="{t}"></a><figcaption>{t}</figcaption></figure>'
     for f, t in shots if (out / f).exists())
-items = "".join(f'<li class="{html.escape(s)}"><b>{html.escape(n)}</b> {html.escape(s)}</li>' for s, n in steps)
+items = "".join(f'<li class="{html.escape(s)}"><b>{html.escape(n)}</b> {html.escape(s)}</li>' for s, n, *_ in steps)
 problems = f"<h2>What to fix</h2><pre>{html.escape(chr(10).join(errors))}</pre>" if errors else ""
 files = "".join(f'<li><a href="{html.escape(p.name)}">{html.escape(p.name)}</a></li>' for p in sorted(out.glob("*.zip")))
 files = f"<h2>Your built apps</h2><ul>{files}</ul>" if files else ""
@@ -36,3 +36,10 @@ figure{{margin:0}}figure.iphone img{{height:560px}}figure.mac{{flex:1 1 480px}}f
 img{{border-radius:14px;border:1px solid #8886}}figcaption{{opacity:.75}}
 pre{{white-space:pre-wrap;padding:16px;border:1px solid #8886;border-radius:8px}}
 </style><h1>{project}</h1><ul class="steps">{items}</ul>{problems}<div class="shots">{figures}</div>{files}</html>""")
+
+lines = [f"# {project} on the cloud Mac", ""]
+lines += [f"- {'✅' if s == 'ok' else '❌' if s == 'failed' else '➖'} {n} ({t[0] if t else '?'} seconds in)" for s, n, *t in steps]
+if errors:
+    lines += ["", "## What to fix", "", "```", *errors, "```"]
+lines += ["", " ".join(f'<img src="{f}" alt="{t}" height="480">' for f, t in shots if (out / f).exists())]
+(out / "README.md").write_text("\n".join(lines) + "\n")

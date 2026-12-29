@@ -32,6 +32,17 @@ gh auth setup-git
 # 3. Repository
 if (-not (Test-Path '.git')) { git init --initial-branch=main | Out-Null }
 $me = gh api user | ConvertFrom-Json
+if ((git remote) -notcontains 'origin') {
+  # Already on GitHub? Connect to it instead of making another one.
+  $found = gh repo list $me.login --limit 1000 --json name --jq '.[].name'
+  if ($found -contains 'swift-cloud-mac') {
+    Say 'Connecting to your swift-cloud-mac repository...'
+    git remote add origin "https://github.com/$($me.login)/swift-cloud-mac.git"
+    git fetch origin main
+    if ($LASTEXITCODE -ne 0) { git remote remove origin; Stop-With 'Could not reach the repository. Open setup.cmd again to retry.' }
+    git reset --quiet origin/main
+  }
+}
 git config user.name $me.login
 git config user.email "$($me.id)+$($me.login)@users.noreply.github.com"
 git add -A

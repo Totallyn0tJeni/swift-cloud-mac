@@ -13,7 +13,11 @@ on:
         default: manual
 
 permissions:
-  contents: read
+  contents: write # only for the results branch
+
+concurrency:
+  group: cloud-mac-${{ inputs.project }}
+  cancel-in-progress: true
 
 jobs:
   mac:
@@ -21,6 +25,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Install the Xcode project generator
         run: command -v xcodegen || brew install xcodegen
       - name: Test, build, launch and photograph the app
@@ -33,3 +39,9 @@ jobs:
           name: result
           path: out
           retention-days: 7
+      - name: Post the screenshots on the results branch
+        if: always()
+        env:
+          PROJECT: ${{ inputs.project }}
+          TOKEN: ${{ github.token }}
+        run: bash tools/post-results.sh "$PROJECT"
