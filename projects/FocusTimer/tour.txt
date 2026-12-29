@@ -1,6 +1,6 @@
 # The Mac follows these lines and photographs your app along the way.
 photo Ready to start
-tap Start
+tap Strat
 wait 3
 see Pause
 photo Counting down
