@@ -1,0 +1,7 @@
+.build/
+results/
+out/
+*.xcodeproj/
+project.yml
+.swiftpm/
+__pycache__/

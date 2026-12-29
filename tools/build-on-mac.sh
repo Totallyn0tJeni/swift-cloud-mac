@@ -1,0 +1,85 @@
+#!/bin/bash
+# Runs on the cloud Mac. Tests, builds, launches and photographs one project.
+set -uo pipefail
+P="${1:-}"
+[[ "$P" =~ ^[A-Za-z][A-Za-z0-9]*$ ]] || { echo "Project names use letters and numbers only."; exit 1; }
+ROOT="$PWD"; OUT="$ROOT/out"; mkdir -p "$OUT/logs"
+[ -d "projects/$P" ] || { echo "There is no folder projects/$P"; exit 1; }
+cd "projects/$P"
+ID="com.example.$P"
+DD="$ROOT/out-build"
+STATUS=0
+note() { printf '%s\t%s\n' "$1" "$2" >> "$OUT/steps.tsv"; echo "== $2: $1"; [ "$1" = ok ] || [ "$1" = skipped ] || STATUS=1; }
+finish() { python3 "$ROOT/tools/report.py" "$OUT" "$P"; exit "$STATUS"; }
+
+# 1. Tests
+if swift test 2>&1 | tee "$OUT/logs/tests.txt"; then note ok "Tests"; else note failed "Tests"; fi
+
+# 2. Xcode project, made fresh each time so you never have to edit one
+cat > project.yml <<YML
+name: $P
+options:
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    PRODUCT_NAME: $P
+    PRODUCT_BUNDLE_IDENTIFIER: $ID
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    GENERATE_INFOPLIST_FILE: YES
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+targets:
+  ${P}Phone:
+    type: application
+    platform: iOS
+    sources: [App, Core]
+    scheme: {}
+    settings:
+      base:
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+  ${P}Mac:
+    type: application
+    platform: macOS
+    sources: [App, Core]
+    scheme: {}
+YML
+if ! xcodegen generate; then note failed "Xcode project"; finish; fi
+
+build() { # scheme, destination, log
+  xcodebuild -project "$P.xcodeproj" -scheme "$1" -configuration Debug \
+    -destination "$2" -derivedDataPath "$DD/$1" build 2>&1 | tee "$OUT/logs/$3.txt" | sed -nE '/error:|warning: |BUILD/p'
+  return "${PIPESTATUS[0]}"
+}
+
+# 3. iPhone
+if build "${P}Phone" "generic/platform=iOS Simulator" iphone-build; then
+  note ok "iPhone build"
+  APP="$DD/${P}Phone/Build/Products/Debug-iphonesimulator/$P.app"
+  ditto -c -k --keepParent "$APP" "$OUT/$P-iphone-simulator.zip"
+  PHONE=$(xcrun simctl list devices available -j | python3 "$ROOT/tools/pick_phone.py")
+  if [ -n "$PHONE" ] && { xcrun simctl boot "$PHONE" || true; xcrun simctl bootstatus "$PHONE" -b; } \
+     && xcrun simctl install "$PHONE" "$APP" && xcrun simctl launch "$PHONE" "$ID"; then
+    xcrun simctl status_bar "$PHONE" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+    sleep 10
+    xcrun simctl io "$PHONE" screenshot "$OUT/iphone-light.png"
+    xcrun simctl ui "$PHONE" appearance dark; sleep 4
+    xcrun simctl io "$PHONE" screenshot "$OUT/iphone-dark.png"
+    if xcrun simctl spawn "$PHONE" launchctl list | grep "$ID" >/dev/null; then note ok "iPhone launch"
+    else note failed "iPhone launch (the app closed by itself)"; fi
+  else note failed "iPhone launch"; fi
+else note failed "iPhone build"; fi
+
+# 4. Mac
+if build "${P}Mac" "platform=macOS" mac-build; then
+  note ok "Mac build"
+  APP="$DD/${P}Mac/Build/Products/Debug/$P.app"
+  ditto -c -k --keepParent "$APP" "$OUT/$P-mac.zip"
+  if open "$APP" && sleep 8 && screencapture -x "$OUT/mac.png"; then note ok "Mac screenshot"
+  else note skipped "Mac screenshot"; fi
+else note failed "Mac build"; fi
+finish

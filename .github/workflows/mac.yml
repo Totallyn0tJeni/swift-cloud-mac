@@ -1,0 +1,35 @@
+name: Cloud Mac
+run-name: "${{ inputs.project }} [${{ inputs.ticket }}]"
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Name of a folder inside projects
+        required: true
+        default: FocusTimer
+      ticket:
+        description: Leave as is (the run command uses this to find its run)
+        default: manual
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the Xcode project generator
+        run: command -v xcodegen || brew install xcodegen
+      - name: Test, build, launch and photograph the app
+        env:
+          PROJECT: ${{ inputs.project }}
+        run: bash tools/build-on-mac.sh "$PROJECT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result
+          path: out
+          retention-days: 7
