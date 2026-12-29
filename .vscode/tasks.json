@@ -5,18 +5,67 @@
       "label": "Run on the cloud Mac",
       "type": "process",
       "command": "powershell",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/tools/run.ps1", "-From", "${file}"],
-      "group": { "kind": "build", "isDefault": true },
-      "presentation": { "reveal": "always", "clear": true },
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/tools/run.ps1",
+        "-From",
+        "${file}"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run on the cloud Mac and iPhone",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/tools/run.ps1",
+        "-From",
+        "${file}",
+        "-Phone"
+      ],
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "clear": true
+      },
       "problemMatcher": []
     },
     {
       "label": "New Swift project",
       "type": "process",
       "command": "powershell",
-      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/tools/new.ps1", "-Name", "${input:name}"],
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/tools/new.ps1",
+        "-Name",
+        "${input:name}"
+      ],
       "problemMatcher": []
     }
   ],
-  "inputs": [{ "id": "name", "type": "promptString", "description": "Project name, letters and numbers only" }]
+  "inputs": [
+    {
+      "id": "name",
+      "type": "promptString",
+      "description": "Project name, letters and numbers only"
+    }
+  ]
 }

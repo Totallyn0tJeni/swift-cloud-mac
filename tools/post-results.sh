@@ -6,8 +6,7 @@ P="${1:-}"
 URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 PUB="$(mktemp -d)/pub"
 git clone -q --depth 1 --branch results "$URL" "$PUB" 2>/dev/null || { git init -q "$PUB"; git -C "$PUB" remote add origin "$URL"; }
-rm -rf "${PUB:?}/$P"
-mkdir "$PUB/$P"
+mkdir -p "$PUB/$P"
 cp out/README.md "$PUB/$P/"
 cp out/*.png "$PUB/$P/" 2>/dev/null || true
 cd "$PUB"

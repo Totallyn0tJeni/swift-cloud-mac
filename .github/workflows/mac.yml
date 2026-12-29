@@ -8,6 +8,10 @@ on:
         description: Name of a folder inside projects
         required: true
         default: FocusTimer
+      iphone:
+        description: Also build and photograph it on an iPhone (slower)
+        type: boolean
+        default: true
       ticket:
         description: Leave as is (the run command uses this to find its run)
         default: manual
@@ -27,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [mac, iphone]
+        part: ${{ fromJSON(inputs.iphone && '["mac","iphone"]' || '["mac"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -70,6 +74,7 @@ jobs:
           path: out
           retention-days: 7
       - name: Post the screenshots on the results branch
+        if: github.ref_name == github.event.repository.default_branch
         env:
           TOKEN: ${{ github.token }}
         run: bash tools/post-results.sh "$PROJECT"

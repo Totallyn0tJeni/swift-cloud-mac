@@ -19,7 +19,9 @@ These are real pictures from the cloud Mac's newest run. See [every project's re
 2. Change something. Try swapping `.indigo` for `.pink`.
 3. Press **Control + Shift + B**.
 
-Your code is saved to GitHub, the Mac runs, and a page opens with your screenshots, or with the exact lines to fix. A run takes several minutes, mostly because the iPhone has to start up. Double-clicking `run.cmd` does the same.
+Your code is saved to GitHub, the Mac runs, and a page opens with your screenshots, or with the exact lines to fix. This shows the Mac version and takes about 2 minutes. Double-clicking `run.cmd` does the same.
+
+**To see it on an iPhone too**, which takes about 7 minutes, double-click `run-iphone.cmd`. In Visual Studio Code, use Terminal, Run Task, **Run on the cloud Mac and iPhone**.
 
 ## Start a new project
 
@@ -34,7 +36,7 @@ Double-click `new.cmd` and type a name. You get a small working app to change.
 
 ## Tap around in your app
 
-Screenshots cannot be tapped. To use the app in your browser, upload `results/YourProject/YourProject-iphone-simulator.zip` to [Appetize](https://appetize.io). It has a small free plan.
+Screenshots cannot be tapped. To use the app in your browser, run it on the iPhone once, then upload `results/YourProject/YourProject-iphone-simulator.zip` to [Appetize](https://appetize.io). It has a small free plan.
 
 ## Optional: run Swift on Windows too
 
