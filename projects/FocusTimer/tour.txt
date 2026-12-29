@@ -1,0 +1,11 @@
+# The Mac follows these lines and photographs your app along the way.
+photo Ready to start
+tap Start
+wait 3
+see Pause
+photo Counting down
+tap Pause
+see Start
+tap Short break
+see 5:00
+photo Short break

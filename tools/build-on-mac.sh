@@ -24,6 +24,15 @@ else
   if swift test 2>&1 | tee "$OUT/logs/tests.txt"; then note ok "Tests"; else note failed "Tests"; fi
 fi
 
+# The tour: tour.txt becomes a test that uses the app like a person would
+TOUR=no; mkdir -p "$DD/Tour"
+if [ -f tour.txt ]; then
+  if python3 "$ROOT/tools/tour.py" steps tour.txt "$DD/Tour/Steps.swift" 2>&1 | tee "$OUT/logs/tour-text.txt"; then TOUR=yes
+  else note failed "Reading tour.txt"; fi
+fi
+[ "$TOUR" = yes ] || echo 'let tourSteps: [Step] = []' > "$DD/Tour/Steps.swift"
+cp "$ROOT/tools/tour/TourTests.swift" "$DD/Tour/"
+
 # Xcode project, made fresh each time so you never have to edit one
 cat > project.yml <<YML
 name: $P
@@ -46,7 +55,7 @@ targets:
     type: application
     platform: iOS
     sources: [App, Core]
-    scheme: {}
+    scheme: { testTargets: [${P}PhoneTour] }
     settings:
       base:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
@@ -55,7 +64,19 @@ targets:
     type: application
     platform: macOS
     sources: [App, Core]
-    scheme: {}
+    scheme: { testTargets: [${P}MacTour] }
+  ${P}PhoneTour:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [../../out-build/Tour]
+    dependencies: [{ target: ${P}Phone }]
+    settings: { base: { PRODUCT_NAME: ${P}PhoneTour, PRODUCT_BUNDLE_IDENTIFIER: $ID.tour } }
+  ${P}MacTour:
+    type: bundle.ui-testing
+    platform: macOS
+    sources: [../../out-build/Tour]
+    dependencies: [{ target: ${P}Mac }]
+    settings: { base: { PRODUCT_NAME: ${P}MacTour, PRODUCT_BUNDLE_IDENTIFIER: $ID.tour } }
 YML
 if ! xcodegen generate; then note failed "Xcode project"; finish; fi
 
@@ -64,6 +85,18 @@ build() { # scheme, destination, log
     -destination "$2" -derivedDataPath "$DD" \
     COMPILER_INDEX_STORE_ENABLE=NO ONLY_ACTIVE_ARCH=YES build 2>&1 | tee "$OUT/logs/$3.txt" | sed -nE '/error:|warning: |BUILD/p'
   return "${PIPESTATUS[0]}"
+}
+
+tour() { # scheme, destination, name for people
+  [ "$TOUR" = yes ] || return 0
+  local result=ok
+  xcodebuild -project "$P.xcodeproj" -scheme "$1" -configuration Debug -destination "$2" \
+    -derivedDataPath "$DD" -resultBundlePath "$DD/$PART.xcresult" -parallel-testing-enabled NO \
+    COMPILER_INDEX_STORE_ENABLE=NO ONLY_ACTIVE_ARCH=YES test 2>&1 | tee "$OUT/logs/tour-$PART.txt" | sed -nE '/error:|TEST /p'
+  [ "${PIPESTATUS[0]}" = 0 ] || result=failed
+  xcrun xcresulttool export attachments --path "$DD/$PART.xcresult" --output-path "$DD/photos" \
+    && python3 "$ROOT/tools/tour.py" photos "$DD/photos" "$OUT" "$PART" || echo "No tour photos"
+  note "$result" "$3 tour"
 }
 
 if [ "$PART" = iphone ]; then
@@ -80,6 +113,11 @@ if build "${P}Phone" "platform=iOS Simulator,id=$PHONE" iphone-build; then
     xcrun simctl io "$PHONE" screenshot "$OUT/iphone-dark.png"
     if xcrun simctl spawn "$PHONE" launchctl list | grep "$ID" >/dev/null; then note ok "iPhone launch"
     else note failed "iPhone launch (the app closed by itself)"; fi
+    xcrun simctl ui "$PHONE" appearance light
+    xcrun simctl io "$PHONE" recordVideo --codec h264 --force "$OUT/iphone-tour.mp4" & FILM=$!
+    tour "${P}Phone" "platform=iOS Simulator,id=$PHONE" iPhone
+    kill -INT "$FILM"; wait "$FILM" || true
+    [ "$TOUR" = yes ] || rm -f "$OUT/iphone-tour.mp4"
   else note failed "iPhone launch"; fi
 else note failed "iPhone build"; fi
 finish
@@ -91,5 +129,6 @@ if build "${P}Mac" "platform=macOS" mac-build; then
   ditto -c -k --keepParent "$APP" "$OUT/$P-mac.zip"
   if open "$APP" && sleep 8 && screencapture -x "$OUT/mac.png"; then note ok "Mac screenshot"
   else note skipped "Mac screenshot"; fi
+  tour "${P}Mac" "platform=macOS" Mac
 else note failed "Mac build"; fi
 finish

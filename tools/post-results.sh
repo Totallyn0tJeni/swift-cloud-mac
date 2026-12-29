@@ -7,6 +7,7 @@ URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 PUB="$(mktemp -d)/pub"
 git clone -q --depth 1 --branch results "$URL" "$PUB" 2>/dev/null || { git init -q "$PUB"; git -C "$PUB" remote add origin "$URL"; }
 mkdir -p "$PUB/$P"
+for part in mac iphone; do [ ! -f "out/steps-$part.tsv" ] || rm -f "$PUB/$P/tour-$part"*; done
 cp out/README.md "$PUB/$P/"
 cp out/*.png "$PUB/$P/" 2>/dev/null || true
 cd "$PUB"

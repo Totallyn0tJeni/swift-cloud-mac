@@ -1,0 +1,19 @@
+photo Your cards
+type Question: What does guard do?
+type Answer: Leaves early when something is wrong
+photo Writing a new card
+tap Add card
+see What does guard do?
+photo The card is saved
+tap Start studying
+see What does let do?
+photo A question
+tap Show answer
+see Makes a value that cannot change
+photo The answer
+tap I knew it
+see What does var do?
+photo The next question
+tap Done
+see Box 2
+photo The first card moved to box 2
