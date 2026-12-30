@@ -37,7 +37,7 @@ def main(project, out):
     folder, out = pathlib.Path("projects") / project, pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     lessons = (folder / "LESSONS.md").exists()
-    code, log = run(["swift", "test", "--no-parallel"], folder, int(os.environ.get("CHECK_SECONDS", 240)))
+    code, log = run(["stdbuf", "-oL", "swift", "test", "--no-parallel"], folder, int(os.environ.get("CHECK_SECONDS", 180)))
     print(log)
     results, issues = read_tests(log)
     # Tests run one at a time, so the last one that started and never ended is the one that crashed or got stuck
@@ -51,6 +51,8 @@ def main(project, out):
             if re.match(r"[|`]|rbp|error: Exited", line) is None and line not in problems:
                 problems.append(line)
 
+    # Count from the test files, since a crash hides the tests after it
+    total = max(len(results), sum(f.read_text(encoding="utf-8").count("@Test") for f in (folder / "Tests").glob("*.swift")))
     page = [f"# {project}", ""]
     broken = not started
     if stuck:
@@ -59,11 +61,11 @@ def main(project, out):
         page += ["Swift could not run this yet. Fix the first problem, then check again.", ""]
     elif lessons:
         done = sum(results.values())
-        page += [f"**{done} of {len(results)} lessons done**", "", "🟩" * done + "⬜" * (len(results) - done), ""]
-        if done == len(results):
+        page += [f"**{done} of {total} lessons done**", "", "🟩" * done + "⬜" * (total - done), ""]
+        if done == total:
             page += ["You finished every lesson. Next, change something in FocusTimer or FlashCards.", ""]
     else:
-        page += [f"**{sum(results.values())} of {len(results)} tests passed**", ""]
+        page += [f"**{sum(results.values())} of {total} tests passed**", ""]
     order = sorted(results, key=lambda name: [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", name)])
     page += [f"- {'✅' if results[n] else '⬜' if lessons else '❌'} {n}" for n in order]
     unfinished = [n for n in order if not results[n]]

@@ -9,3 +9,6 @@ see Start
 tap Short break
 see 5:00
 photo Short break
+tap Long break
+see 15:00
+photo Long break
