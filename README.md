@@ -10,12 +10,12 @@ These are real pictures from the cloud Mac's newest run. See [every project's re
 
 ## Start in your browser, with nothing to install
 
-1. Open [Lesson 1 in the browser editor](https://github.dev/Totallyn0tJeni/swift-cloud-mac/blob/main/projects/LearnSwift/Core/01-Text.swift) and sign in to GitHub if it asks.
+1. Open [Lesson 1](https://github.com/Totallyn0tJeni/swift-cloud-mac/edit/main/projects/LearnSwift/Core/01-Text.swift).
 2. Read the notes and replace the answer line.
-3. Click the Source Control icon on the left (three joined dots), type a short message, and click **Commit & Push**.
-4. In about two minutes, refresh [your progress page](https://github.com/Totallyn0tJeni/swift-cloud-mac/blob/results/LearnSwift/README.md).
+3. Click the green **Commit changes** button, then **Commit changes** again.
+4. In about two minutes, refresh [your progress page](https://github.com/Totallyn0tJeni/swift-cloud-mac/blob/results/LearnSwift/README.md). It links to the next lesson.
 
-This works for apps too. Change something in `projects/FocusTimer/App/ContentView.swift`, save it the same way, and the cloud Mac updates [its photos](https://github.com/Totallyn0tJeni/swift-cloud-mac/blob/results/FocusTimer/README.md) in a few minutes. While it works, watch the [Actions page](https://github.com/Totallyn0tJeni/swift-cloud-mac/actions).
+This works for apps too. Change something in [the study timer](https://github.com/Totallyn0tJeni/swift-cloud-mac/edit/main/projects/FocusTimer/App/ContentView.swift), save it the same way, and the cloud Mac updates [its photos](https://github.com/Totallyn0tJeni/swift-cloud-mac/blob/results/FocusTimer/README.md) in a few minutes. While it works, watch the [Actions page](https://github.com/Totallyn0tJeni/swift-cloud-mac/actions).
 
 ## Set up your computer (once, optional)
 

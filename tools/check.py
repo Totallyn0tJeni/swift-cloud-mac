@@ -33,6 +33,15 @@ def read_tests(log):
     return results, issues
 
 
+def link(name, folder):
+    """Turns "Lesson 3: ..." into a link that opens that lesson's file in GitHub's editor."""
+    repository, number = os.environ.get("GITHUB_REPOSITORY"), re.match(r"Lesson (\d+):", name)
+    files = sorted((folder / "Core").glob(f"{int(number[1]):02}-*.swift")) if number else []
+    if not repository or not files:
+        return name
+    return f"[{name}](https://github.com/{repository}/edit/main/{files[0].as_posix()})"
+
+
 def main(project, out):
     folder, out = pathlib.Path("projects") / project, pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -67,12 +76,12 @@ def main(project, out):
     else:
         page += [f"**{sum(results.values())} of {total} tests passed**", ""]
     order = sorted(results, key=lambda name: [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", name)])
-    page += [f"- {'✅' if results[n] else '⬜' if lessons else '❌'} {n}" for n in order]
+    page += [f"- {'✅' if results[n] else '⬜' if lessons else '❌'} {link(n, folder)}" for n in order]
     unfinished = [n for n in order if not results[n]]
     if stuck:
         pass
     elif lessons and unfinished:
-        page += ["", f"## Next up: {unfinished[0]}", "", "```", *issues.get(unfinished[0], [])[:4], "```"]
+        page += ["", f"## Next up: {link(unfinished[0], folder)}", "", "```", *issues.get(unfinished[0], [])[:4], "```"]
     elif unfinished:
         page += ["", "## What to fix", "", "```", *[f"{n}: {i}" for n in unfinished for i in issues.get(n, [])], "```"]
     if broken or stuck:
