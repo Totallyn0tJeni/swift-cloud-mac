@@ -32,6 +32,8 @@ gh auth setup-git
 # 3. Repository
 if (-not (Test-Path '.git')) { git init --initial-branch=main | Out-Null }
 $me = gh api user | ConvertFrom-Json
+git config user.name $me.login
+git config user.email "$($me.id)+$($me.login)@users.noreply.github.com"
 if ((git remote) -notcontains 'origin') {
   # Already on GitHub? Connect to it instead of making another one.
   $found = gh repo list $me.login --limit 1000 --json name --jq '.[].name'
@@ -45,11 +47,9 @@ if ((git remote) -notcontains 'origin') {
     git commit --quiet -m 'This folder before setup'
     git branch -M before-setup
     git checkout --quiet -B main origin/main
-    if ($LASTEXITCODE -ne 0) { Stop-With 'Could not load the newest version from GitHub. The message above says why.' }
+    if ($LASTEXITCODE -ne 0) { git remote remove origin; Stop-With 'Could not load the newest version from GitHub. The message above says why.' }
   }
 }
-git config user.name $me.login
-git config user.email "$($me.id)+$($me.login)@users.noreply.github.com"
 git add -A
 git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) { git commit -m 'Start Swift Cloud Mac' | Out-Null }
