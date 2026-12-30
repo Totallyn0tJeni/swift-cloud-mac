@@ -88,7 +88,7 @@ def main(project, out):
         page += ["", f"## Fix this first: {stuck} stopped everything" if stuck else "## What to fix", "", "```", *(problems[:15] or log.splitlines()[-15:]), "```"]
     if not broken and (folder / "Play" / "main.swift").exists():
         _, said = run(["swift", "run", "Play"], folder, 60)
-        said = [l for l in said.splitlines() if not re.match(r"(Building for|Build of|\[\d+/\d+\]|warning:)", l.strip())]
+        said = [l for l in said.splitlines() if not re.match(r"(Building for|Build of|\[\d+/\d+\]|\[[A-Z][a-z]+( [a-z]+)+\]$|warning:)", l.strip())]
         if any(l.strip() for l in said):
             page += ["", "## What Play printed", "", "```", *said[:60], "```"]
     (out / "README.md").write_text("\n".join(page) + "\n", encoding="utf-8")

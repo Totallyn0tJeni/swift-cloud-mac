@@ -40,7 +40,12 @@ if ((git remote) -notcontains 'origin') {
     git remote add origin "https://github.com/$($me.login)/swift-cloud-mac.git"
     git fetch origin main
     if ($LASTEXITCODE -ne 0) { git remote remove origin; Stop-With 'Could not reach the repository. Open setup.cmd again to retry.' }
-    git reset --quiet origin/main
+    # GitHub has the newest work. Keep this folder's copy on a side branch, just in case.
+    git add -A
+    git commit --quiet -m 'This folder before setup'
+    git branch -M before-setup
+    git checkout --quiet -B main origin/main
+    if ($LASTEXITCODE -ne 0) { Stop-With 'Could not load the newest version from GitHub. The message above says why.' }
   }
 }
 git config user.name $me.login
