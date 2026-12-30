@@ -8,7 +8,18 @@ Write Swift on Windows. A real Mac in GitHub's cloud tests it, builds it for iPh
 
 These are real pictures from the cloud Mac's newest run. See [every project's results](https://github.com/Totallyn0tJeni/swift-cloud-mac/tree/results).
 
-## Set up (once)
+## Start in your browser, with nothing to install
+
+1. Open [Lesson 1 in the browser editor](https://github.dev/Totallyn0tJeni/swift-cloud-mac/blob/main/projects/LearnSwift/Core/01-Text.swift) and sign in to GitHub if it asks.
+2. Read the notes and replace the answer line.
+3. Click the Source Control icon on the left (three joined dots), type a short message, and click **Commit & Push**.
+4. In about two minutes, refresh [your progress page](https://github.com/Totallyn0tJeni/swift-cloud-mac/blob/results/LearnSwift/README.md).
+
+This works for apps too. Change something in `projects/FocusTimer/App/ContentView.swift`, save it the same way, and the cloud Mac updates [its photos](https://github.com/Totallyn0tJeni/swift-cloud-mac/blob/results/FocusTimer/README.md) in a few minutes. While it works, watch the [Actions page](https://github.com/Totallyn0tJeni/swift-cloud-mac/actions).
+
+## Set up your computer (once, optional)
+
+Worth it when you want pictures to open by themselves, iPhone runs from one click, and one command for new projects.
 
 1. Unzip this folder somewhere permanent, such as Documents.
 2. Double-click `setup.cmd`. It installs Git, the GitHub command line and Visual Studio Code if you are missing any, signs you in to GitHub, and connects this folder to your repository.
@@ -20,6 +31,8 @@ These are real pictures from the cloud Mac's newest run. See [every project's re
 3. Press **Control + Shift + B**.
 
 Your code is saved to GitHub, the Mac runs, and a page opens with your screenshots, or with the exact lines to fix. This shows the Mac version and takes about 3 minutes. Double-clicking `run.cmd` does the same.
+
+**To run only the tests**, which takes about 1 minute, double-click `check.cmd`.
 
 **To see it on an iPhone too**, which takes about 10 minutes, double-click `run-iphone.cmd`. In Visual Studio Code, use Terminal, Run Task, **Run on the cloud Mac and iPhone**.
 
@@ -47,6 +60,7 @@ If a step does not work, the run fails, names the line, and shows a picture of w
 
 ## Projects included
 
+- **LearnSwift**: twelve short lessons that check your answers. Start here.
 - **FocusTimer**: a study timer with breaks. Good for a first change.
 - **FlashCards**: add cards and study them. Hard cards come back more often, and everything is saved. Shows lists, text boxes and saving.
 

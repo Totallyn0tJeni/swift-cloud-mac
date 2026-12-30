@@ -1,0 +1,53 @@
+name: On save
+run-name: "Saved: ${{ github.event.head_commit.message }}"
+
+# Runs whenever a project changes on GitHub, for example from the browser editor
+on:
+  push:
+    branches: [main]
+    paths: ["projects/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    outputs:
+      screens: ${{ steps.changed.outputs.screens }}
+      plain: ${{ steps.changed.outputs.plain }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: changed
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: python3 tools/changed.py "$BEFORE" >> "$GITHUB_OUTPUT"
+
+  mac:
+    needs: look
+    if: needs.look.outputs.screens != '[]'
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.look.outputs.screens) }}
+    uses: ./.github/workflows/mac.yml
+    with:
+      project: ${{ matrix.project }}
+
+  check:
+    needs: look
+    if: needs.look.outputs.plain != '[]'
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.look.outputs.plain) }}
+    uses: ./.github/workflows/check.yml
+    with:
+      project: ${{ matrix.project }}

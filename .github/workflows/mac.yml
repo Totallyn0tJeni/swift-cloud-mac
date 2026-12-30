@@ -16,11 +16,17 @@ on:
         description: Leave as is (the run command uses this to find its run)
         default: manual
 
+  workflow_call:
+    inputs:
+      project: { type: string, required: true }
+      iphone: { type: boolean, default: false }
+      ticket: { type: string, default: saved }
+
 permissions:
   contents: read
 
 concurrency:
-  group: cloud-mac-${{ inputs.project }}
+  group: cloud-mac-${{ github.ref }}-${{ inputs.project }}
   cancel-in-progress: true
 
 jobs:
@@ -45,7 +51,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: part-${{ matrix.part }}
+          name: part-${{ inputs.project }}-${{ matrix.part }}
           path: out
           retention-days: 1
 
@@ -63,14 +69,14 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          pattern: part-*
+          pattern: part-${{ inputs.project }}-*
           merge-multiple: true
           path: out
       - name: Make the results page
         run: python3 tools/report.py out "$PROJECT"
       - uses: actions/upload-artifact@v4
         with:
-          name: result
+          name: result-${{ inputs.project }}
           path: out
           retention-days: 7
       - name: Post the screenshots on the results branch

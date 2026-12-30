@@ -46,6 +46,27 @@
       "problemMatcher": []
     },
     {
+      "label": "Quick check, tests only",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/tools/run.ps1",
+        "-From",
+        "${file}",
+        "-Check"
+      ],
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
       "label": "New Swift project",
       "type": "process",
       "command": "powershell",
