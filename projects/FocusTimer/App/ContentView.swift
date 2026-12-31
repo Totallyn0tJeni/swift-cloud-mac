@@ -6,7 +6,7 @@ struct ContentView: View {
     private let clock = Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()
 
     private var tint: Color {
-        session.phase == .focus ? .indigo : .teal
+        session.phase == .focus ? .violet : .teal
     }
 
     var body: some View {
